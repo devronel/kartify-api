@@ -118,6 +118,7 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/webhooks/paymongo").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/webhooks/pspsim").permitAll()
                 .anyRequest().authenticated()
             );
 

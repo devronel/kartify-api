@@ -2,6 +2,7 @@ package com.kartify.api.order.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,7 +81,8 @@ public class CheckoutService {
         order.idempotencyKey(),
         order.totalAmount(),
         "Payment for Order " + order.orderNumber(),
-        "Order Number: " + order.orderNumber()
+        "Order Number: " + order.orderNumber(),
+        Map.of("successUrl", "http://localhost:3000", "reference", order.orderNumber())
       ));
   
       paymentService.update(
@@ -132,7 +134,8 @@ public class CheckoutService {
         attemp.idempotencyKey(),
         attemp.totalAmount(),
         "Payment for Order " + attemp.orderNumber(),
-        "Order Number: " + attemp.orderNumber()
+        "Order Number: " + attemp.orderNumber(),
+        Map.of("successUrl", "http://localhost:3000", "reference", attemp.orderNumber())
       ));
 
       paymentService.completePaymentSetup(

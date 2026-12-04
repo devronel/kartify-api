@@ -60,8 +60,8 @@ public class PaymentService {
 
     Payment payment = new Payment();
     payment.setOrder(order);
-    payment.setProvider("Paymongo");
-    payment.setPaymentMethod(PaymentMethod.QRPh);
+    payment.setProvider("PSPSim");
+    payment.setPaymentMethod(PaymentMethod.CARD);
     payment.setStatus(PaymentStatus.CREATING);
     payment.setAmount(order.getTotal());
     payment.setCurrency("PHP");

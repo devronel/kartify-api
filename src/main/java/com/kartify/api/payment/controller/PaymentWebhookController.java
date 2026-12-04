@@ -13,28 +13,37 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.kartify.api.order.service.PaymentService;
+import com.kartify.api.payment.service.PSPSimEventParser;
+import com.kartify.api.payment.service.PSPSimWebhookVerifier;
 import com.kartify.api.payment.service.PaymongoEventParser;
 import com.kartify.api.payment.service.PaymongoWebhookVerifier;
 
 @RestController
 @RequestMapping("/api/webhooks")
-public class PaymongoWebhookController {
+public class PaymentWebhookController {
 
-  private static final Logger log = LoggerFactory.getLogger(PaymongoWebhookController.class);
+  private static final Logger log = LoggerFactory.getLogger(PaymentWebhookController.class);
 
   private final PaymongoWebhookVerifier verifier;
   private final PaymongoEventParser parser;
   private final PaymentService paymentService;
+  private final PSPSimEventParser pspSimEventParser;
+  private final PSPSimWebhookVerifier pspSimWebhookVerifier;
 
-  public PaymongoWebhookController(
+  public PaymentWebhookController(
     PaymongoWebhookVerifier verifier,
     PaymongoEventParser parser,
-    PaymentService paymentService
+    PaymentService paymentService,
+    PSPSimEventParser pspSimEventParser,
+    PSPSimWebhookVerifier pspSimWebhookVerifier
   ) {
     this.verifier = verifier;
     this.parser = parser;
     this.paymentService = paymentService;
+    this.pspSimEventParser = pspSimEventParser;
+    this.pspSimWebhookVerifier = pspSimWebhookVerifier;
   }
+
 
   @PostMapping("/paymongo")
   public ResponseEntity<Void> handle(@RequestBody String rawBody, @RequestHeader(value = "Paymongo-Signature", required = false) String signature) {
@@ -54,6 +63,28 @@ public class PaymongoWebhookController {
     });
 
     log.info("PayMongo webhook received: {}", rawBody);   // temporary
+    return ResponseEntity.ok().build();
+  }
+
+
+  @PostMapping("/pspsim")
+  public ResponseEntity<Void> handlePspsim(@RequestBody String rawBody, @RequestHeader(value = "X-Webhook-Signature", required = false) String signature) {
+
+    if (!pspSimWebhookVerifier.isValid(rawBody, signature)) {
+      log.warn("PSPSim webhook invalid: {}", rawBody);
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    pspSimEventParser.parseLinkPaid(rawBody).ifPresent(event -> {
+      paymentService.markPaid(
+        event.paymentLinkId(), 
+        BigDecimal.valueOf(event.amountCentavos(), 2), 
+        event.paidAt(), 
+        rawBody
+      );
+    });
+
+    log.info("PSPSim webhook received: {}", rawBody);   // temporary
     return ResponseEntity.ok().build();
   }
 

@@ -26,6 +26,9 @@ spring:
     database-platform: org.hibernate.dialect.${DB_DIALECT}
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate: 
+        default_catalog: kartify
   flyway:
     enabled: true
   mail:
@@ -52,6 +55,9 @@ paymongo:
   public-key: ${PAYMONGO_PUBLIC_KEY}
   webhook-secret-key: ${PAYMONGO_WEBHOOK_SECRET}
   livemode: false
+pspsim:
+  secret-key: ${PSPSim_PRIVATE_KEY}
+  webhook-secret-key: ${PSPSim_WEBHOOK_SECRET}
 app:
   url-storefront: ${URL_STOREFRONT_SITE}
   url-admin: ${URL_ADMIN_SITE}
