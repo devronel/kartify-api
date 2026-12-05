@@ -12,7 +12,6 @@ import com.kartify.api.cart.entity.Cart;
 import com.kartify.api.cart.entity.CartItem;
 import com.kartify.api.cart.repository.CartRepository;
 import com.kartify.api.contract.FileStorage;
-import com.kartify.api.exception.FieldValidationException;
 import com.kartify.api.exception.PaymentCreationRejectedException;
 import com.kartify.api.exception.PaymentCreationUnknownException;
 import com.kartify.api.exception.ResourceNotFoundException;
@@ -35,9 +34,9 @@ public class CheckoutService {
 
   private static final Logger log = LoggerFactory.getLogger(CheckoutService.class);
   
-  // private final PaymongoService paymongoService;
   private final PaymentProvider paymentProvider;
   private final PaymentService paymentService;
+  private final OrderPaymentService orderPaymentService;
   private final UserAddressRepository userAddressRepository;
   private final CartRepository cartRepository;
   private final FileStorage fileStorage;
@@ -46,12 +45,14 @@ public class CheckoutService {
   public CheckoutService(
     PaymentProvider paymentProvider,
     PaymentService paymentService,
+    OrderPaymentService orderPaymentService,
     UserAddressRepository userAddressRepository,
     CartRepository cartRepository,
     FileStorage fileStorage
   ){
     this.paymentProvider = paymentProvider;
     this.paymentService = paymentService;
+    this.orderPaymentService = orderPaymentService;
     this.userAddressRepository = userAddressRepository;
     this.cartRepository = cartRepository;
     this.fileStorage = fileStorage;
@@ -73,7 +74,7 @@ public class CheckoutService {
    */
   public CheckoutResponse placeOrder(Long userId,  OrderCreateRequest payload){
 
-    OrderPaymentResponse order = paymentService.createOrderAndPayment(userId, payload);
+    OrderPaymentResponse order = orderPaymentService.create(userId, payload);
 
     try {
 
@@ -126,7 +127,7 @@ public class CheckoutService {
    */
   public CheckoutResponse retryPayment(Long userId, String orderNumber){
 
-    PaymentAttemptResponse attemp = paymentService.prepareRetry(userId, orderNumber);
+    PaymentAttemptResponse attemp = orderPaymentService.prepareRetry(userId, orderNumber);
 
     try {
 
@@ -178,8 +179,7 @@ public class CheckoutService {
     Cart cart = cartRepository.findByUserId(userId)
       .orElseThrow(() -> new ResourceNotFoundException("Cart not found."));
 
-      List<CartItem> cartItems = cart.getItems();
-
+    List<CartItem> cartItems = cart.getItems();
     
     if(cartItems.isEmpty()){
       throw new ResourceNotFoundException("No cart item available.");

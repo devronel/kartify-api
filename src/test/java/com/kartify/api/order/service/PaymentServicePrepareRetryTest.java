@@ -31,7 +31,7 @@ public class PaymentServicePrepareRetryTest {
   private PaymentRepository paymentRepository;
 
   @InjectMocks
-  private PaymentService paymentService;
+  private OrderPaymentService orderPaymentService;
 
   private final String orderNumber = "ORD_3434";
 
@@ -63,7 +63,7 @@ public class PaymentServicePrepareRetryTest {
     when(paymentRepository.save(any(Payment.class)))
       .thenReturn(newPayment);
 
-    PaymentAttemptResponse response = paymentService.prepareRetry(userId, orderNumber);
+    PaymentAttemptResponse response = orderPaymentService.prepareRetry(userId, orderNumber);
 
     assertNotNull(response);
     assertEquals(order.getId(), response.orderId());
@@ -93,7 +93,7 @@ public class PaymentServicePrepareRetryTest {
     when(paymentRepository.findFirstByOrderIdOrderByCreatedAtDesc(order.getId()))
       .thenReturn(Optional.of(payment));
 
-    PaymentAttemptResponse response = paymentService.prepareRetry(userId, orderNumber);
+    PaymentAttemptResponse response = orderPaymentService.prepareRetry(userId, orderNumber);
 
     assertNotNull(response);
     assertEquals(order.getId(), response.orderId());
@@ -122,7 +122,7 @@ public class PaymentServicePrepareRetryTest {
       .thenReturn(Optional.of(payment));
 
     Assertions.assertThrows(IllegalStateException.class, () -> {
-      paymentService.prepareRetry(userId, orderNumber);
+      orderPaymentService.prepareRetry(userId, orderNumber);
     });
 
 
@@ -147,7 +147,7 @@ public class PaymentServicePrepareRetryTest {
       .thenReturn(Optional.of(payment));
 
     Assertions.assertThrows(IllegalStateException.class, () -> {
-      paymentService.prepareRetry(userId, orderNumber);
+      orderPaymentService.prepareRetry(userId, orderNumber);
     });
 
   }

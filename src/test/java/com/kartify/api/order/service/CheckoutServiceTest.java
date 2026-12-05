@@ -39,6 +39,9 @@ public class CheckoutServiceTest {
   @Mock
   private PaymentService paymentService;
 
+  @Mock
+  private OrderPaymentService orderPaymentService;
+
   @InjectMocks
   private CheckoutService checkoutService;
 
@@ -72,7 +75,7 @@ public class CheckoutServiceTest {
       "payment-payload"
     );
 
-    when(paymentService.createOrderAndPayment(userId, payload))
+    when(orderPaymentService.create(userId, payload))
       .thenReturn(order);
 
     when(paymentProvider.process(any(PaymentLinkRequest.class)))
@@ -86,7 +89,7 @@ public class CheckoutServiceTest {
     assertEquals(orderNumber, response.orderNumber());
     assertEquals("https://checkout.example.com/pay_123", response.checkoutUrl());
 
-    verify(paymentService).createOrderAndPayment(userId, payload);
+    verify(orderPaymentService).create(userId, payload);
 
     verify(paymentProvider).process(any(PaymentLinkRequest.class));
 
@@ -123,7 +126,7 @@ public class CheckoutServiceTest {
       idempotencyKey
     );
 
-    when(paymentService.createOrderAndPayment(userId, payload))
+    when(orderPaymentService.create(userId, payload))
       .thenReturn(order);
 
     when(paymentProvider.process(any(PaymentLinkRequest.class)))
@@ -162,7 +165,7 @@ public class CheckoutServiceTest {
       idempotencyKey
     );
 
-    when(paymentService.createOrderAndPayment(userId, payload))
+    when(orderPaymentService.create(userId, payload))
       .thenReturn(order);
 
     when(paymentProvider.process(any(PaymentLinkRequest.class)))
