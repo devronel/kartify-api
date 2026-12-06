@@ -2,6 +2,7 @@ package com.kartify.api.order.service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -151,6 +152,12 @@ public class PaymentService {
 
     payment.setStatus(status);
 
+  }
+
+
+  @Transactional
+  public void expirePendingPayments(Long orderId){
+    paymentRepository.expirePendingPayments(PaymentStatus.EXPIRED, orderId, List.of(PaymentStatus.PENDING), Instant.now());
   }
 
 

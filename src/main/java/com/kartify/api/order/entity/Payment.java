@@ -62,6 +62,9 @@ public class Payment extends BaseEntity {
   @Column(name = "idempotency_key", unique = true, length = 255)
   private String idempotencyKey;
 
+  @Column(name = "expires_at")
+  private Instant expiresAt;
+
   // Constructor
   public Payment(){}
 
@@ -100,5 +103,8 @@ public class Payment extends BaseEntity {
 
   public String getIdempotencyKey(){ return idempotencyKey; }
   public void setIdempotencyKey(String idempotencyKey){ this.idempotencyKey = idempotencyKey; }
+
+  public Instant getExpiresAt(){ return expiresAt; }
+  public void setExpiresAt(Instant expiresAt){ this.expiresAt = expiresAt; }
 
 }

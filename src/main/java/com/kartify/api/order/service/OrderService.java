@@ -2,6 +2,7 @@ package com.kartify.api.order.service;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
@@ -153,6 +154,7 @@ public class OrderService {
     order.setShippingRegion(address.getRegion());
     order.setShippingPostalCode(address.getPostalCode());
     order.setShippingCountry(address.getCountry());
+    order.setPaymentDeadline(Instant.now().plus(Duration.ofMinutes(30)));
 
 
     for (CartItem item : cartItems) {
@@ -220,6 +222,39 @@ public class OrderService {
     order.setStatus(next);
     order.addStatusHistory(next, notes, changeBy);
 
+  }
+
+
+  /**
+   * Cancel the expired order
+   * 
+   * Include add status history for the order and release the stock back to product.
+   * 
+   * @param orderId
+   * @return boolean
+   * @throws ResourceNotFoundException if no order found
+   */
+  @Transactional
+  public boolean cancelExpiredOrder(Long orderId){
+    
+    int updated = orderRepository.cancelExpiredOrder(OrderStatus.CANCELLED, orderId, List.of(OrderStatus.PENDING), Instant.now());
+    
+    if(updated == 0){
+      return false;
+    }
+
+    Order order = orderRepository.findById(orderId)
+      .orElseThrow(() -> new ResourceNotFoundException("Order not found."));
+
+    order.addStatusHistory(
+      OrderStatus.CANCELLED, 
+      "Order expired because the payment deadline was reached without a successful payment.", 
+      null
+    );
+
+    incrementStock(order.getOrderItems());
+
+    return true;
   }
 
 

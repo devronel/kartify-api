@@ -2,6 +2,7 @@ package com.kartify.api.order.entity;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,6 +94,9 @@ public class Order extends BaseEntity {
 
   private String notes;
 
+  @Column(name = "payment_deadline")
+  private Instant paymentDeadline;
+
   // Constructor
   public Order(){}
 
@@ -168,6 +172,9 @@ public class Order extends BaseEntity {
 
   public String getNotes(){ return notes; }
   public void setNotes(String notes){ this.notes = notes; }
+
+  public Instant getPaymentDeadline(){ return paymentDeadline; }
+  public void setPaymentDeadline(Instant paymentDeadline){ this.paymentDeadline = paymentDeadline; }
 
   
   // Helper
