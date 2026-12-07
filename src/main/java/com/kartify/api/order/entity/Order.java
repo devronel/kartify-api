@@ -183,8 +183,8 @@ public class Order extends BaseEntity {
     return getCreatedAt().plus(hold);
   }
 
-  public boolean isPayable(LocalDateTime now, Duration hold){
-    return status == OrderStatus.PENDING && now.isBefore(expiresAt(hold));
+  public boolean isPayable(){
+    return status == OrderStatus.PENDING && paymentDeadline.isAfter(Instant.now());
   }
 
   public boolean isExpired(LocalDateTime now, Duration hold){

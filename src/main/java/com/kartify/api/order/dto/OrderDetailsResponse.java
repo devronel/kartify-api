@@ -1,6 +1,7 @@
 package com.kartify.api.order.dto;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -28,8 +29,8 @@ public record OrderDetailsResponse(
   String shippingCountry,
   String notes,
   PaymentAction paymentAction,
-  Boolean isExpired,
-  LocalDateTime expiresAt,
+  Boolean isPayable,
+  Instant expiresAt,
   LocalDateTime createdAt,
   boolean isCancellable,
 

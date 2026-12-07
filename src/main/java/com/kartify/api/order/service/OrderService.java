@@ -28,6 +28,8 @@ import com.kartify.api.cart.repository.CartRepository;
 import com.kartify.api.contract.FileStorage;
 import com.kartify.api.exception.CartItemsUnavailableException;
 import com.kartify.api.exception.FieldValidationException;
+import com.kartify.api.exception.OrderNotPayableException;
+import com.kartify.api.exception.PaymentCheckoutUnavailableException;
 import com.kartify.api.exception.ResourceNotFoundException;
 import com.kartify.api.order.dto.OrderCreateRequest;
 import com.kartify.api.order.dto.OrderCreateResponse;
@@ -57,7 +59,6 @@ import com.kartify.api.user.repository.UserAddressRepository;
 public class OrderService {
 
   private static final Logger log = LoggerFactory.getLogger(OrderService.class);
-  public static final Duration PENDING_HOLD = Duration.ofMinutes(30);
 
   private final CartRepository cartRepository;
   private final UserAddressRepository userAddressRepository;
@@ -318,28 +319,23 @@ public class OrderService {
         (first, second) -> first
       ));
 
-
-    LocalDateTime now = LocalDateTime.now();
-
-
     List<OrderResponse> orderResponse = orders.stream()
       .map(order -> {
-        boolean isPayable = order.isPayable(now, PENDING_HOLD);
-        boolean isExpired = order.isExpired(now, PENDING_HOLD);
-        LocalDateTime expiresAt = order.getStatus() == OrderStatus.PENDING ? order.expiresAt(PENDING_HOLD) : null;
+
+        boolean isPayable = order.isPayable();
+        Instant expiresAt = order.getPaymentDeadline();
+
         PaymentSummaryResponse payment = latestPayments.getOrDefault(order.getId(), null);
-        
         PaymentAction paymentAction = !isPayable ? PaymentAction.NONE : payment.status().paymentAction();
 
         return new OrderResponse(
           order.getOrderNumber(),
           order.getStatus(),
           payment.status(),
-          payment.checkoutUrl(),
           order.getTotal(),
           itemCountByOrderId.getOrDefault(order.getId(), 0),
           paymentAction,
-          isExpired,
+          isPayable,
           expiresAt,
           order.getCreatedAt(),
           orderItemsMap.get(order.getId()).stream().limit(3).toList()
@@ -411,11 +407,9 @@ public class OrderService {
       ))
       .toList();
 
+    boolean isPayable = order.isPayable();
+    Instant expiresAt = order.getPaymentDeadline();
 
-    LocalDateTime now = LocalDateTime.now();
-    boolean isPayable = order.isPayable(now, PENDING_HOLD);
-    boolean isExpired = order.isExpired(now, PENDING_HOLD);
-    LocalDateTime expiresAt = order.getStatus() == OrderStatus.PENDING ? order.expiresAt(PENDING_HOLD) : null;
     PaymentAction paymentAction = !isPayable ? PaymentAction.NONE : paymentSummaryResponse.status().paymentAction();
 
     return new OrderDetailsResponse(
@@ -437,7 +431,7 @@ public class OrderService {
       order.getShippingCountry(),
       order.getNotes(),
       paymentAction,
-      isExpired,
+      isPayable,
       expiresAt,
       order.getCreatedAt(),
       order.getStatus() == OrderStatus.PENDING,
@@ -448,6 +442,41 @@ public class OrderService {
   
   }
 
+
+  /**
+   * Retrieves the hosted checkout URL for an order.
+   *
+   * <p>Validates that the order belongs to the user and is still payable
+   * before returning the checkout URL of the latest payment attempt.</p>
+   *
+   * @param userId the ID of the order owner
+   * @param orderNumber the order number
+   * @return the hosted checkout URL
+   * @throws ResourceNotFoundException if the order or payment is not found
+   * @throws OrderNotPayableException if the order is no longer payable
+   * @throws PaymentCheckoutUnavailableException if the checkout URL is unavailable
+   */
+  public String getCheckoutUrl(Long userId, String orderNumber){
+    
+    Order order = orderRepository.findByOrderNumberAndUserId(orderNumber, userId)
+      .orElseThrow(() -> new ResourceNotFoundException("Order not found."));
+
+    if(!order.isPayable()){
+      throw new OrderNotPayableException("Order is no longer available for payment.");
+    }
+
+    Payment payment = paymentRepository.findFirstByOrderIdOrderByCreatedAtDesc(order.getId())
+      .orElseThrow(() -> new ResourceNotFoundException("Payment not Found."));
+
+    if (payment.getCheckoutUrl() == null) {
+      throw new PaymentCheckoutUnavailableException(
+        "Checkout is currently unavailable."
+      );
+    }
+
+    return payment.getCheckoutUrl();
+
+  }
 
   /**
    * Find problems in the cart items

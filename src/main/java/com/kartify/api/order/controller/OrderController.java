@@ -92,4 +92,18 @@ public class OrderController {
 
   }
 
+
+  @PreAuthorize("@accountAuthorization.isEmailVerified(principal)")
+  @GetMapping("/{orderNumber}/pay")
+  public ResponseEntity<String> pay(
+    @AuthenticationPrincipal CustomUserDetails principal,
+    @PathVariable String orderNumber
+  ){
+
+    String checkoutUrl = orderService.getCheckoutUrl(principal.getId(), orderNumber);
+
+    return ResponseEntity.ok(checkoutUrl);
+
+  }
+
 }

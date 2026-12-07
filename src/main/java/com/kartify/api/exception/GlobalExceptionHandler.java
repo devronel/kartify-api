@@ -190,4 +190,36 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(body);
 
     }
+
+
+    // Exception handler if order not payable possible or is expired and status not pending
+    @ExceptionHandler(OrderNotPayableException.class)
+    public ResponseEntity<Map<String, Object>> handleOrderNotPayment(OrderNotPayableException ex) {
+
+        log.warn("Order not payable ", ex);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.CONFLICT.value());
+        body.put("message", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+
+    }
+
+
+    // Exception handler if order not payable possible or is expired and status not pending
+    @ExceptionHandler(PaymentCheckoutUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handlePaymentCheckoutUnavailable(PaymentCheckoutUnavailableException ex) {
+
+        log.warn("Payment Checkout Unavailable ", ex);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.CONFLICT.value());
+        body.put("message", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+
+    }
 }
