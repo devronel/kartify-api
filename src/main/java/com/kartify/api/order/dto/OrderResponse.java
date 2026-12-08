@@ -16,7 +16,6 @@ public record OrderResponse(
   BigDecimal total,
   Integer itemCount,
   PaymentAction paymentAction,
-  boolean isPayable,
   Instant expiresAt,
   LocalDateTime createdAt,
   List<OrderItemsResponse> orderItems

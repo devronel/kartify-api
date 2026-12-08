@@ -335,7 +335,6 @@ public class OrderService {
           order.getTotal(),
           itemCountByOrderId.getOrDefault(order.getId(), 0),
           paymentAction,
-          isPayable,
           expiresAt,
           order.getCreatedAt(),
           orderItemsMap.get(order.getId()).stream().limit(3).toList()
@@ -431,7 +430,6 @@ public class OrderService {
       order.getShippingCountry(),
       order.getNotes(),
       paymentAction,
-      isPayable,
       expiresAt,
       order.getCreatedAt(),
       order.getStatus() == OrderStatus.PENDING,

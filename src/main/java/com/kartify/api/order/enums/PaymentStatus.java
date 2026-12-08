@@ -13,8 +13,8 @@ public enum PaymentStatus {
   public PaymentAction paymentAction() {
     return switch (this) {
       case PENDING -> PaymentAction.PAY;
-      case CREATING, SETUP_FAILED, CREATION_UNKNOWN, FAILED, EXPIRED -> PaymentAction.RETRY;
-      case SUCCEEDED, REFUNDED -> PaymentAction.NONE;
+      case SETUP_FAILED, CREATION_UNKNOWN, FAILED -> PaymentAction.RETRY;
+      case SUCCEEDED, REFUNDED, EXPIRED, CREATING -> PaymentAction.NONE;
     };
   }
 }

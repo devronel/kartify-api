@@ -87,7 +87,7 @@ public class OrderPaymentService {
       .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
 
 
-    if(payment.getStatus() == PaymentStatus.SETUP_FAILED){
+    if(payment.getStatus() == PaymentStatus.SETUP_FAILED || payment.getStatus() == PaymentStatus.FAILED){
 
       String idempotencyKey = "idm_key_" + UUID.randomUUID().toString().replace("-", "");
 

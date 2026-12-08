@@ -83,8 +83,12 @@ public class PaymentService {
     Payment payment = new Payment();
 
     payment.setOrder(order);
-    payment.setIdempotencyKey(idempotencyKey);
+    payment.setProvider("PSPSim");
+    payment.setPaymentMethod(PaymentMethod.CARD);
     payment.setStatus(PaymentStatus.CREATING);
+    payment.setAmount(order.getTotal());
+    payment.setCurrency("PHP");
+    payment.setIdempotencyKey(idempotencyKey);
 
     Payment savedPayment = paymentRepository.save(payment);
 

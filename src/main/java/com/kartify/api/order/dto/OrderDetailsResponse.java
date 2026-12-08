@@ -29,7 +29,6 @@ public record OrderDetailsResponse(
   String shippingCountry,
   String notes,
   PaymentAction paymentAction,
-  Boolean isPayable,
   Instant expiresAt,
   LocalDateTime createdAt,
   boolean isCancellable,

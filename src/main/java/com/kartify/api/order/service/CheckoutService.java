@@ -1,5 +1,6 @@
 package com.kartify.api.order.service;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -107,6 +108,10 @@ public class CheckoutService {
       // The provider's response is uncertain, so the same idempotency key can be reused.
       paymentService.updateStatus(order.paymentId(), order.orderId(), PaymentStatus.CREATION_UNKNOWN);
       throw e;
+    } catch (Exception e) {
+      // The provider's response is uncertain, so the same idempotency key can be reused.
+      paymentService.updateStatus(order.paymentId(), order.orderId(), PaymentStatus.FAILED);
+      throw e;
     }
 
   }
@@ -158,6 +163,10 @@ public class CheckoutService {
     } catch (PaymentCreationUnknownException e) {
       // The provider's response is uncertain, so the same idempotency key can be reused.
       paymentService.updateStatus(attemp.paymentId(), attemp.orderId(), PaymentStatus.CREATION_UNKNOWN);
+      throw e;
+    } catch (Exception e) {
+      // The provider's response is uncertain, so the same idempotency key can be reused.
+      paymentService.updateStatus(attemp.paymentId(), attemp.orderId(), PaymentStatus.FAILED);
       throw e;
     }
 
