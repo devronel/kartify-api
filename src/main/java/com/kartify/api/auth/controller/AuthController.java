@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.kartify.api.auth.dto.AuthResponse;
@@ -16,6 +17,7 @@ import com.kartify.api.auth.dto.LoginRequest;
 import com.kartify.api.auth.dto.PasswordResetRequest;
 import com.kartify.api.auth.dto.RegisterRequest;
 import com.kartify.api.auth.service.AuthService;
+import com.kartify.api.auth.service.EmailVerificationService;
 import com.kartify.api.auth.service.RegisterUserUseCase;
 import com.kartify.api.security.CustomUserDetails;
 
@@ -27,10 +29,16 @@ public class AuthController {
     
     private final AuthService authService;
     private final RegisterUserUseCase registerUserUseCase;
+    private final EmailVerificationService emailVerificationService;
 
-    public AuthController(AuthService authService, RegisterUserUseCase registerUserUseCase){
+    public AuthController(
+        AuthService authService, 
+        RegisterUserUseCase registerUserUseCase,
+        EmailVerificationService emailVerificationService
+    ){
         this.authService = authService;
         this.registerUserUseCase = registerUserUseCase;
+        this.emailVerificationService = emailVerificationService;
     }
 
     @PostMapping("/register")
@@ -76,4 +84,11 @@ public class AuthController {
     public ResponseEntity<Void> csrf() {
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<Void> verifyEmail(@RequestParam String token){
+        emailVerificationService.verifyEmail(token);
+        return ResponseEntity.noContent().build();
+    }
+
 }

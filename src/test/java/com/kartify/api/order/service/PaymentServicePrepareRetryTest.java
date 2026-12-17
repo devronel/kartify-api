@@ -3,6 +3,9 @@ package com.kartify.api.order.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
@@ -29,6 +32,9 @@ public class PaymentServicePrepareRetryTest {
 
   @Mock
   private PaymentRepository paymentRepository;
+
+  @Mock
+  private PaymentService paymentService;
 
   @InjectMocks
   private OrderPaymentService orderPaymentService;
@@ -60,7 +66,7 @@ public class PaymentServicePrepareRetryTest {
     when(paymentRepository.findFirstByOrderIdOrderByCreatedAtDesc(order.getId()))
       .thenReturn(Optional.of(payment));
 
-    when(paymentRepository.save(any(Payment.class)))
+    when(paymentService.createAttempt(eq(order), startsWith("idm_key_")))
       .thenReturn(newPayment);
 
     PaymentAttemptResponse response = orderPaymentService.prepareRetry(userId, orderNumber);

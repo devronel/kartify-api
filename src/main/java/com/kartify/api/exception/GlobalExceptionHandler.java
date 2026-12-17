@@ -57,6 +57,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.UNPROCESSABLE_CONTENT.value());
+        body.put("code", "VALIDATION_FAILED");
         body.put("message", "Validation failed");
         body.put("errors", fieldErrors);
 
@@ -73,6 +74,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.BAD_REQUEST.value());
+        body.put("code", "BAD_REQUEST");
         body.put("message", ex.getMessage());
 
         return ResponseEntity.badRequest().body(body);
@@ -88,6 +90,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+        body.put("code", "SERVER_ERROR");
         body.put("error", "An unexpected error occurred.");
 
         return ResponseEntity.internalServerError().body(body);
@@ -103,6 +106,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.BAD_REQUEST.value());
+        body.put("code", "PASSWORD_RESET_ERROR");
         body.put("message", ex.getMessage());
         return ResponseEntity.badRequest().body(body);
     }
@@ -117,8 +121,8 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.NOT_FOUND.value());
+        body.put("code", "RESOURCE_NOT_FOUND");
         body.put("message", ex.getMessage());
-        body.put("trace", ex.toString());
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
@@ -133,6 +137,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.CONFLICT.value());
+        body.put("code", "INSUFFICIENT_STOCK");
         body.put("message", ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
@@ -149,6 +154,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.BAD_GATEWAY.value());
+        body.put("code", "PAYMENT_REJECTED");
         body.put("message", "We couldn't create your payment session. Your order has been created, but payment setup was unsuccessful. Please try again.");
 
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body);
@@ -165,6 +171,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.GATEWAY_TIMEOUT.value());
+        body.put("code", "PAYMENT_CREATION_UNKNOWN");
         body.put("message", "We couldn't confirm whether your payment session was created. Please check your order before trying again.");
 
         return ResponseEntity.status(HttpStatus.GATEWAY_TIMEOUT).body(body);
@@ -184,6 +191,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.UNPROCESSABLE_CONTENT.value());
+        body.put("code", "CART_ITEMS_UNAVAILABLE");
         body.put("message", "Some items in your cart are unavailable.");
         body.put("errors", errors);
 
@@ -201,6 +209,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.CONFLICT.value());
+        body.put("code", "ORDER_NOT_PAYABLE");
         body.put("message", ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
@@ -217,9 +226,44 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.CONFLICT.value());
+        body.put("code", "PAYMENT_CHECKOUT_UNAVAILABLE");
         body.put("message", ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+
+    }
+
+
+    // Exception handler if token is expired
+    @ExceptionHandler(TokenExpiredException.class)
+    public ResponseEntity<Map<String, Object>> handleTokenExpired(TokenExpiredException ex) {
+
+        log.warn("TOKEN_EXPIRED ", ex);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.GONE.value());
+        body.put("code", "TOKEN_EXPIRED");
+        body.put("message", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.GONE).body(body);
+
+    }
+
+
+    // Exception handler if token is expired
+    @ExceptionHandler(TokenAlreadyConsumedException.class)
+    public ResponseEntity<Map<String, Object>> handleTokenAlreadyConsumed(TokenAlreadyConsumedException ex) {
+
+        log.warn("TOKEN_ALREADY_CONSUMED ", ex);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.GONE.value());
+        body.put("code", "TOKEN_ALREADY_CONSUMED");
+        body.put("message", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.GONE).body(body);
 
     }
 }

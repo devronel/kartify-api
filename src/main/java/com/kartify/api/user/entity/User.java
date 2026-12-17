@@ -1,6 +1,6 @@
 package com.kartify.api.user.entity;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,7 +53,7 @@ public class User extends BaseEntity {
     private String email;
 
     @Column(name = "email_verified_at")
-    private LocalDateTime emailVerifiedAt;
+    private Instant emailVerifiedAt;
 
     @Column(nullable = false)
     private String password;
@@ -107,8 +107,8 @@ public class User extends BaseEntity {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
-    public LocalDateTime getEmailVerifiedAt() { return emailVerifiedAt; }
-    public void setEmailVerifiedAt(LocalDateTime emailVerifiedAt) { this.emailVerifiedAt = emailVerifiedAt; }
+    public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
+    public void setEmailVerifiedAt(Instant emailVerifiedAt) { this.emailVerifiedAt = emailVerifiedAt; }
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }

@@ -1,6 +1,6 @@
 package com.kartify.api.database.seeder;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,7 +35,7 @@ public class UserSeeder implements CommandLineRunner {
         // Admin
         User admin = new User();
         admin.setEmail("admin@email.com");
-        admin.setEmailVerifiedAt(LocalDateTime.now());
+        admin.setEmailVerifiedAt(Instant.now());
         admin.setPassword(passwordEncoder.encode("password"));
         admin.setRole(Role.ADMIN);
         admin.setStatus(UserStatus.ACTIVE);
@@ -51,7 +51,7 @@ public class UserSeeder implements CommandLineRunner {
         // Customer
         User client = new User();
         client.setEmail("customer01@email.com");
-        client.setEmailVerifiedAt(LocalDateTime.now());
+        client.setEmailVerifiedAt(Instant.now());
         client.setPassword(passwordEncoder.encode("password"));
         client.setRole(Role.CUSTOMER);
         client.setStatus(UserStatus.ACTIVE);
