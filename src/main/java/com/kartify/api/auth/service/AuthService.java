@@ -20,6 +20,7 @@ import com.kartify.api.auth.dto.AuthResponse;
 import com.kartify.api.auth.dto.LoginRequest;
 import com.kartify.api.auth.dto.PasswordResetRequest;
 import com.kartify.api.auth.dto.RegisterRequest;
+import com.kartify.api.auth.dto.RegisterResponse;
 import com.kartify.api.exception.FieldValidationException;
 import com.kartify.api.exception.PasswordResetException;
 import com.kartify.api.exception.ResourceNotFoundException;
@@ -44,6 +45,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final TemplateEngine templateEngine;
     private final EmailService emailService;
+    private final EmailVerificationService emailVerificationService;
 
     @Value("${app.url-storefront}")
     private String frontendUrl;
@@ -58,7 +60,8 @@ public class AuthService {
         PasswordEncoder passwordEncoder,
         AuthenticationManager authenticationManager,
         TemplateEngine templateEngine,
-        EmailService emailService
+        EmailService emailService,
+        EmailVerificationService emailVerificationService
     ){
         this.userRepository = userRepository;
         this.userFileRepository = userFileRepository;
@@ -67,6 +70,7 @@ public class AuthService {
         this.authenticationManager = authenticationManager;
         this.templateEngine = templateEngine;
         this.emailService = emailService;
+        this.emailVerificationService = emailVerificationService;
     }
 
     
@@ -81,7 +85,8 @@ public class AuthService {
      * @throws FieldValidationException if password and confirm password didn't match
      * @throws FieldValidationException if email already register
      */
-    public AuthResponse register(RegisterRequest request) {
+    @Transactional
+    public RegisterResponse register(RegisterRequest request) {
 
         if (!request.password().equals(request.confirmPassword())) {
             throw new FieldValidationException("password", "Passwords do not match");
@@ -107,7 +112,19 @@ public class AuthService {
         UserFile profilePicture = userFileRepository.findByUserIdAndType(saved.getId(), FileType.PROFILE_PICTURE)
             .orElse(null);
 
-        return this.buildAuthResponse(user, profilePicture);
+        String token = emailVerificationService.createToken(user);
+
+        String profileImageUrl = profilePicture != null ? imagekitUrl + "/profile/" + profilePicture.getFilename() : null;
+
+        return new RegisterResponse(
+            saved.getId(),
+            saved.getEmail(),
+            saved.getFullName(),
+            saved.getFirstName(),
+            profileImageUrl,
+            saved.getRole(),
+            token
+        );
     }
 
     

@@ -1,7 +1,6 @@
 package com.kartify.api.config;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -109,7 +108,8 @@ public class SecurityConfig {
                     "/api/csrf-cookie", 
                     "/api/forgot-password",
                     "/api/reset-password",
-                    "/api/validate-reset-token"
+                    "/api/validate-reset-token",
+                    "/api/verify-email"
                 ).permitAll()
                 .requestMatchers(
                     "/api/products/**", 

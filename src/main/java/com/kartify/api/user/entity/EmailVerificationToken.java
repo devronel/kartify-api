@@ -26,7 +26,7 @@ public class EmailVerificationToken {
   @JoinColumn(name = "user_id", nullable = false)
   private User user;
 
-  @Column(name = "token_hash", nullable = false, unique = true)
+  @Column(name = "token_hash", nullable = false, unique = true, length = 64)
   private String tokenHash;
 
   @Column(name = "expires_at", nullable = false)
@@ -46,7 +46,7 @@ public class EmailVerificationToken {
   public Long getId(){ return id; }
 
   public User getUser(){ return user; }
-  public void setUset(User user){ this.user = user; }
+  public void setUser(User user){ this.user = user; }
 
   public String getTokenHash(){ return tokenHash; }
   public void setTokenHash(String tokenHash){ this.tokenHash = tokenHash; }
@@ -56,5 +56,14 @@ public class EmailVerificationToken {
 
   public Instant getConsumedAt(){ return consumedAt; }
   public void setConsumedAt(Instant consumedAt){ this.consumedAt = consumedAt; }
+
+  // Helper
+  public boolean isExpired(){
+    return Instant.now().isAfter(expiresAt);
+  }
+
+  public boolean isConsumed(){
+    return consumedAt != null;
+  }
 
 }

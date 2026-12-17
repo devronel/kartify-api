@@ -16,6 +16,7 @@ import com.kartify.api.auth.dto.LoginRequest;
 import com.kartify.api.auth.dto.PasswordResetRequest;
 import com.kartify.api.auth.dto.RegisterRequest;
 import com.kartify.api.auth.service.AuthService;
+import com.kartify.api.auth.service.RegisterUserUseCase;
 import com.kartify.api.security.CustomUserDetails;
 
 import jakarta.validation.Valid;
@@ -25,14 +26,16 @@ import jakarta.validation.Valid;
 public class AuthController {
     
     private final AuthService authService;
+    private final RegisterUserUseCase registerUserUseCase;
 
-    public AuthController(AuthService authService){
+    public AuthController(AuthService authService, RegisterUserUseCase registerUserUseCase){
         this.authService = authService;
+        this.registerUserUseCase = registerUserUseCase;
     }
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        AuthResponse response = authService.register(request);
+        AuthResponse response = registerUserUseCase.execute(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

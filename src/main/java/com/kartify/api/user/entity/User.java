@@ -123,4 +123,8 @@ public class User extends BaseEntity {
     public String getFullName() {
         return this.getUserDetail().getFirstName() + " " + this.getUserDetail().getLastName(); 
     }
+
+    public String getFirstName() {
+        return this.getUserDetail().getFirstName(); 
+    }
 }
