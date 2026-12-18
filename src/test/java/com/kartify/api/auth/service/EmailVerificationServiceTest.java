@@ -1,9 +1,13 @@
 package com.kartify.api.auth.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -106,4 +110,20 @@ public class EmailVerificationServiceTest {
       );
     }
 
+
+  @Test
+  void validateToken_whenTokenIsValid_shouldNotThrowException() {
+    String token = "valid-token";
+    String tokenHash = HashUtils.hashWithSha256(token);
+
+    EmailVerificationToken verificationToken = mock(EmailVerificationToken.class);
+
+    when(emailVerificationTokenRepository.findByTokenHash(tokenHash))
+      .thenReturn(Optional.of(verificationToken));
+
+    when(verificationToken.isExpired()).thenReturn(false);
+    when(verificationToken.isConsumed()).thenReturn(false);
+
+    assertDoesNotThrow(() -> emailVerificationService.verifyToken(token));
+  }
 }

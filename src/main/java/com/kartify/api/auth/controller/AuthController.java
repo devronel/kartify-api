@@ -91,4 +91,10 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/verify-email")
+    public ResponseEntity<Void> verifyEmailVerificationToken(@RequestParam String token){
+        emailVerificationService.verifyToken(token);
+        return ResponseEntity.noContent().build();
+    }
+
 }

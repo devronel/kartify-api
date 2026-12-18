@@ -133,11 +133,14 @@ public class SecurityConfig {
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
             Map<String, String> fieldErrors = new HashMap<>();
+            String code = "ACCESS_DENIED";
 
             if (ex instanceof InvalidCsrfTokenException) {
                 fieldErrors.put("_csrf", "CSRF Token mismatch!.");
+                code = "CSRF_TOKEN_MISMATCH";
             } else if (ex instanceof MissingCsrfTokenException) {
                 fieldErrors.put("_csrf", "Missing CSRF token. Please refresh the page and try again.");
+                code = "CSRF_TOKEN_MISSING";
             } else {
                 fieldErrors.put("access", "Access denied.");
             }
@@ -145,6 +148,7 @@ public class SecurityConfig {
             Map<String, Object> body = new HashMap<>();
             body.put("timestamp", LocalDateTime.now());
             body.put("status", HttpStatus.FORBIDDEN.value());
+            body.put("code", code);
             body.put("message", "Validation failed");
             body.put("errors", fieldErrors);
 
