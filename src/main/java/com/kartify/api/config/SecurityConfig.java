@@ -109,7 +109,8 @@ public class SecurityConfig {
                     "/api/forgot-password",
                     "/api/reset-password",
                     "/api/validate-reset-token",
-                    "/api/verify-email"
+                    "/api/verify-email",
+                    "/api/resend-verification-email"
                 ).permitAll()
                 .requestMatchers(
                     "/api/products/**", 

@@ -266,4 +266,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.GONE).body(body);
 
     }
+
+
+    // Exception handler if email already verified
+    @ExceptionHandler(EmailAlreadyVerifiedException.class)
+    public ResponseEntity<Map<String, Object>> handleEmailAlreadyVerified(EmailAlreadyVerifiedException ex) {
+
+        log.warn("EMAIL_ALREADY_VERIFIED ", ex);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.CONFLICT.value());
+        body.put("code", "EMAIL_ALREADY_VERIFIED");
+        body.put("message", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+
+    }
 }

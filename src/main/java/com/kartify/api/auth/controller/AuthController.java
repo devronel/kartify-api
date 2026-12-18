@@ -19,6 +19,7 @@ import com.kartify.api.auth.dto.RegisterRequest;
 import com.kartify.api.auth.service.AuthService;
 import com.kartify.api.auth.service.EmailVerificationService;
 import com.kartify.api.auth.service.RegisterUserUseCase;
+import com.kartify.api.auth.service.ResendEmailVerificationUseCase;
 import com.kartify.api.security.CustomUserDetails;
 
 import jakarta.validation.Valid;
@@ -30,15 +31,18 @@ public class AuthController {
     private final AuthService authService;
     private final RegisterUserUseCase registerUserUseCase;
     private final EmailVerificationService emailVerificationService;
+    private final ResendEmailVerificationUseCase resendEmailVerificationUseCase;
 
     public AuthController(
         AuthService authService, 
         RegisterUserUseCase registerUserUseCase,
-        EmailVerificationService emailVerificationService
+        EmailVerificationService emailVerificationService,
+        ResendEmailVerificationUseCase resendEmailVerificationUseCase
     ){
         this.authService = authService;
         this.registerUserUseCase = registerUserUseCase;
         this.emailVerificationService = emailVerificationService;
+        this.resendEmailVerificationUseCase = resendEmailVerificationUseCase;
     }
 
     @PostMapping("/register")
@@ -94,6 +98,12 @@ public class AuthController {
     @GetMapping("/verify-email")
     public ResponseEntity<Void> verifyEmailVerificationToken(@RequestParam String token){
         emailVerificationService.verifyToken(token);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/resend-verification-email")
+    public ResponseEntity<Void> resendVerificationEmail(@RequestParam String email){
+        resendEmailVerificationUseCase.execute(email);
         return ResponseEntity.noContent().build();
     }
 

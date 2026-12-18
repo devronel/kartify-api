@@ -127,4 +127,8 @@ public class User extends BaseEntity {
     public String getFirstName() {
         return this.getUserDetail().getFirstName(); 
     }
+
+    public boolean isEmailVerified(){
+        return emailVerifiedAt != null;
+    }
 }
