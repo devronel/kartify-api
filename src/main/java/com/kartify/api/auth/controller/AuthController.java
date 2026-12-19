@@ -106,7 +106,7 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/resend-verification-email")
+    @PostMapping("/verify-email/resend")
     public ResponseEntity<Void> resendVerificationEmail(@RequestParam String email, HttpServletRequest httpRequest){
 
         emailVerificationRateLimiter.check(email, httpRequest.getRemoteAddr());
