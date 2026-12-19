@@ -17,11 +17,13 @@ import com.kartify.api.auth.dto.LoginRequest;
 import com.kartify.api.auth.dto.PasswordResetRequest;
 import com.kartify.api.auth.dto.RegisterRequest;
 import com.kartify.api.auth.service.AuthService;
+import com.kartify.api.auth.service.EmailVerificationRateLimiter;
 import com.kartify.api.auth.service.EmailVerificationService;
 import com.kartify.api.auth.service.RegisterUserUseCase;
 import com.kartify.api.auth.service.ResendEmailVerificationUseCase;
 import com.kartify.api.security.CustomUserDetails;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -32,17 +34,20 @@ public class AuthController {
     private final RegisterUserUseCase registerUserUseCase;
     private final EmailVerificationService emailVerificationService;
     private final ResendEmailVerificationUseCase resendEmailVerificationUseCase;
+    private final EmailVerificationRateLimiter emailVerificationRateLimiter;
 
     public AuthController(
         AuthService authService, 
         RegisterUserUseCase registerUserUseCase,
         EmailVerificationService emailVerificationService,
-        ResendEmailVerificationUseCase resendEmailVerificationUseCase
+        ResendEmailVerificationUseCase resendEmailVerificationUseCase,
+        EmailVerificationRateLimiter emailVerificationRateLimiter
     ){
         this.authService = authService;
         this.registerUserUseCase = registerUserUseCase;
         this.emailVerificationService = emailVerificationService;
         this.resendEmailVerificationUseCase = resendEmailVerificationUseCase;
+        this.emailVerificationRateLimiter = emailVerificationRateLimiter;
     }
 
     @PostMapping("/register")
@@ -102,8 +107,12 @@ public class AuthController {
     }
 
     @PostMapping("/resend-verification-email")
-    public ResponseEntity<Void> resendVerificationEmail(@RequestParam String email){
+    public ResponseEntity<Void> resendVerificationEmail(@RequestParam String email, HttpServletRequest httpRequest){
+
+        emailVerificationRateLimiter.check(email, httpRequest.getRemoteAddr());
+
         resendEmailVerificationUseCase.execute(email);
+        
         return ResponseEntity.noContent().build();
     }
 
