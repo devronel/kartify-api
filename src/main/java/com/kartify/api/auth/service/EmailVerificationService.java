@@ -4,14 +4,14 @@ import java.time.Duration;
 import java.time.Instant;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 import com.kartify.api.exception.ResourceNotFoundException;
-import com.kartify.api.exception.TokenAlreadyConsumedException;
-import com.kartify.api.exception.TokenExpiredException;
+import com.kartify.api.exception.TokenException;
 import com.kartify.api.service.EmailService;
 import com.kartify.api.shared.helper.HashUtils;
 import com.kartify.api.shared.helper.TokenUtils;
@@ -51,6 +51,10 @@ public class EmailVerificationService {
    */
   @Transactional
   public String createToken(User user){
+    
+    // Revoked previous active token
+    Instant now = Instant.now();
+    emailVerificationTokenRepository.revokeActiveTokens(now, user.getId(), now);
     
     String rawToken = TokenUtils.generateRandomTokem(32);
 
@@ -102,12 +106,20 @@ public class EmailVerificationService {
     EmailVerificationToken emailVerificationToken = emailVerificationTokenRepository.findByTokenHash(tokenHash)
       .orElseThrow(() -> new ResourceNotFoundException("Email verification token not found."));
 
-    if(emailVerificationToken.isExpired()){
-      throw new TokenExpiredException("Token is expired.");
-    }
-
     if(emailVerificationToken.isConsumed()){
-      throw new TokenAlreadyConsumedException("Token already used.");
+      throw new TokenException("TOKEN_ALREADY_CONSUMED", "Email verification token already used.", HttpStatus.GONE);
+    }
+    
+    if(emailVerificationToken.isExpired()){
+      throw new TokenException("TOKEN_EXPIRED", "Email verification token is expired.", HttpStatus.GONE);
+    }
+    
+    if(emailVerificationToken.isRevoked()){
+      throw new TokenException(
+        "TOKEN_REVOKED", 
+        "This verification link is no longer valid. Please request a new verification email.",
+        HttpStatus.GONE
+      );
     }
 
     Instant now = Instant.now();
@@ -120,7 +132,15 @@ public class EmailVerificationService {
 
   }
 
-
+  /**
+   * Verify token
+   * 
+   * It includes validate if token already used, expired and revoked.
+   * 
+   * @param token
+   * @throws ResourceNotFoundException is no token found.
+   * @throws TokenException is token expired, consumed and revoked.
+   */
   public void verifyToken(String token){
 
     String tokenHash = HashUtils.hashWithSha256(token);
@@ -129,11 +149,19 @@ public class EmailVerificationService {
       .orElseThrow(() -> new ResourceNotFoundException("Email verification token not found."));
 
     if(emailVerificationToken.isConsumed()){
-      throw new TokenAlreadyConsumedException("Token already used.");
+      throw new TokenException("TOKEN_ALREADY_CONSUMED", "Email verification token already used.", HttpStatus.GONE);
     }
-
+    
     if(emailVerificationToken.isExpired()){
-      throw new TokenExpiredException("Token is expired.");
+      throw new TokenException("TOKEN_EXPIRED", "Email verification token is expired.", HttpStatus.GONE);
+    }
+    
+    if(emailVerificationToken.isRevoked()){
+      throw new TokenException(
+        "TOKEN_REVOKED", 
+        "This verification link is no longer valid. Please request a new verification email.",
+        HttpStatus.GONE
+      );
     }
     
   }

@@ -236,40 +236,6 @@ public class GlobalExceptionHandler {
     }
 
 
-    // Exception handler if token is expired
-    @ExceptionHandler(TokenExpiredException.class)
-    public ResponseEntity<Map<String, Object>> handleTokenExpired(TokenExpiredException ex) {
-
-        log.warn("TOKEN_EXPIRED ", ex);
-
-        Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", HttpStatus.GONE.value());
-        body.put("code", "TOKEN_EXPIRED");
-        body.put("message", ex.getMessage());
-
-        return ResponseEntity.status(HttpStatus.GONE).body(body);
-
-    }
-
-
-    // Exception handler if token is expired
-    @ExceptionHandler(TokenAlreadyConsumedException.class)
-    public ResponseEntity<Map<String, Object>> handleTokenAlreadyConsumed(TokenAlreadyConsumedException ex) {
-
-        log.warn("TOKEN_ALREADY_CONSUMED ", ex);
-
-        Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", HttpStatus.GONE.value());
-        body.put("code", "TOKEN_ALREADY_CONSUMED");
-        body.put("message", ex.getMessage());
-
-        return ResponseEntity.status(HttpStatus.GONE).body(body);
-
-    }
-
-
     // Exception handler if email already verified
     @ExceptionHandler(EmailAlreadyVerifiedException.class)
     public ResponseEntity<Map<String, Object>> handleEmailAlreadyVerified(EmailAlreadyVerifiedException ex) {
@@ -300,6 +266,23 @@ public class GlobalExceptionHandler {
         body.put("message", ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(body);
+
+    }
+
+
+    // Handle different kind of exception regarding tokens
+    @ExceptionHandler(TokenException.class)
+    public ResponseEntity<Map<String, Object>> handleTokenException(TokenException ex) {
+
+        log.warn(ex.getMessage(), ex);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", ex.getStatus().value());
+        body.put("code", ex.getCode());
+        body.put("message", ex.getMessage());
+
+        return ResponseEntity.status(ex.getStatus()).body(body);
 
     }
 }

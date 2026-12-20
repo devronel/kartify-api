@@ -9,5 +9,6 @@ public record RegisterResponse(
   String firstName,
   String profilePictureUrl,
   Role role,
-  String emailVerificationToken
+  String emailVerificationToken,
+  boolean isEmailVerified
 ) {}

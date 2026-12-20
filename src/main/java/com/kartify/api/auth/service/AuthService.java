@@ -123,7 +123,8 @@ public class AuthService {
             saved.getFirstName(),
             profileImageUrl,
             saved.getRole(),
-            token
+            token,
+            saved.isEmailVerified()
         );
     }
 
@@ -318,7 +319,8 @@ public class AuthService {
             user.getEmail(),
             user.getFullName(),
             profileImageUrl,
-            user.getRole()
+            user.getRole(),
+            user.isEmailVerified()
         );
     }
 }

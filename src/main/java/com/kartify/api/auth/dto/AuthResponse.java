@@ -7,5 +7,6 @@ public record AuthResponse (
     String email,
     String fullName,
     String profilePictureUrl,
-    Role role
+    Role role,
+    boolean isEmailVerified
 ) {}

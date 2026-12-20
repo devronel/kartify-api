@@ -32,7 +32,8 @@ public class RegisterUserUseCase {
       user.email(),
       user.fullName(),
       user.profilePictureUrl(),
-      user.role()
+      user.role(),
+      user.isEmailVerified()
     );
   }
 

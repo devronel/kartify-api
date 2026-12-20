@@ -35,6 +35,9 @@ public class EmailVerificationToken {
   @Column(name = "consumed_at")
   private Instant consumedAt;
 
+  @Column(name = "revoked_at")
+  private Instant revokedAt;
+
   @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
@@ -57,6 +60,9 @@ public class EmailVerificationToken {
   public Instant getConsumedAt(){ return consumedAt; }
   public void setConsumedAt(Instant consumedAt){ this.consumedAt = consumedAt; }
 
+  public Instant getRevokedAt(){ return revokedAt; }
+  public void setRevokedAt(Instant revokedAt){ this.revokedAt = revokedAt; }
+
   // Helper
   public boolean isExpired(){
     return Instant.now().isAfter(expiresAt);
@@ -64,6 +70,10 @@ public class EmailVerificationToken {
 
   public boolean isConsumed(){
     return consumedAt != null;
+  }
+
+  public boolean isRevoked(){
+    return revokedAt != null;
   }
 
 }

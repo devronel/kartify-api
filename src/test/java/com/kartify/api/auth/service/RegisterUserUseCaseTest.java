@@ -47,7 +47,8 @@ public class RegisterUserUseCaseTest {
       "user001",
       null, 
       Role.CUSTOMER, 
-      "token"
+      "token",
+      false
     );
 
     when(authService.register(request))
