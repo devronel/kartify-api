@@ -4,8 +4,10 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,10 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.kartify.api.auth.dto.AuthResponse;
+import com.kartify.api.auth.dto.ChangePasswordRequest;
 import com.kartify.api.auth.dto.LoginRequest;
 import com.kartify.api.auth.dto.PasswordResetRequest;
 import com.kartify.api.auth.dto.RegisterRequest;
 import com.kartify.api.auth.service.AuthService;
+import com.kartify.api.auth.service.ChangePasswordService;
 import com.kartify.api.auth.service.EmailVerificationRateLimiter;
 import com.kartify.api.auth.service.EmailVerificationService;
 import com.kartify.api.auth.service.RegisterUserUseCase;
@@ -35,19 +39,22 @@ public class AuthController {
     private final EmailVerificationService emailVerificationService;
     private final ResendEmailVerificationUseCase resendEmailVerificationUseCase;
     private final EmailVerificationRateLimiter emailVerificationRateLimiter;
+    private final ChangePasswordService changePasswordService;
 
     public AuthController(
         AuthService authService, 
         RegisterUserUseCase registerUserUseCase,
         EmailVerificationService emailVerificationService,
         ResendEmailVerificationUseCase resendEmailVerificationUseCase,
-        EmailVerificationRateLimiter emailVerificationRateLimiter
+        EmailVerificationRateLimiter emailVerificationRateLimiter,
+        ChangePasswordService changePasswordService
     ){
         this.authService = authService;
         this.registerUserUseCase = registerUserUseCase;
         this.emailVerificationService = emailVerificationService;
         this.resendEmailVerificationUseCase = resendEmailVerificationUseCase;
         this.emailVerificationRateLimiter = emailVerificationRateLimiter;
+        this.changePasswordService = changePasswordService;
     }
 
     @PostMapping("/register")
@@ -108,11 +115,15 @@ public class AuthController {
 
     @PostMapping("/verify-email/resend")
     public ResponseEntity<Void> resendVerificationEmail(@RequestParam String email, HttpServletRequest httpRequest){
-
         emailVerificationRateLimiter.check(email, httpRequest.getRemoteAddr());
-
         resendEmailVerificationUseCase.execute(email);
-        
+        return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("@accountAuthorization.isEmailVerified(principal)")
+    @PatchMapping("/users/me/password")
+    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal CustomUserDetails principal, @RequestBody @Valid ChangePasswordRequest request){
+        changePasswordService.changePassword(principal.getId(), request);
         return ResponseEntity.noContent().build();
     }
 
