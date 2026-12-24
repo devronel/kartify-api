@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,7 @@ import com.kartify.api.order.entity.Payment;
 import com.kartify.api.order.enums.OrderStatus;
 import com.kartify.api.order.enums.PaymentMethod;
 import com.kartify.api.order.enums.PaymentStatus;
+import com.kartify.api.order.event.OrderPaidEvent;
 import com.kartify.api.order.repository.OrderRepository;
 import com.kartify.api.order.repository.PaymentRepository;
 
@@ -27,15 +29,18 @@ public class PaymentService {
   private final PaymentRepository paymentRepository;
   private final OrderRepository orderRepository;
   private final OrderService orderService;
+  private final ApplicationEventPublisher applicationEventPublisher;
 
   public PaymentService(
     PaymentRepository paymentRepository,
     OrderRepository orderRepository,
-    OrderService orderService
+    OrderService orderService,
+    ApplicationEventPublisher applicationEventPublisher
   ){
     this.paymentRepository = paymentRepository;
     this.orderRepository = orderRepository;
     this.orderService = orderService;
+    this.applicationEventPublisher = applicationEventPublisher;
   }
 
 
@@ -207,6 +212,15 @@ public class PaymentService {
 
     if(order.getStatus() == OrderStatus.PENDING){
       orderService.changeStatus(order, OrderStatus.PAID, "Payment Recieved", null);
+
+      // Dispatch order paid event
+      applicationEventPublisher.publishEvent(
+        new OrderPaidEvent(
+          order.getUser().getEmail(),
+          order.getId()
+        )
+      );
+      
     }else{
       log.warn("Payment {} succeeded but order {}  is {}: needs a manual refund", payment.getId(), order.getOrderNumber(), order.getStatus());
     }
