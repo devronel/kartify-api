@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -28,22 +29,25 @@ public class OrderPaidEventListener {
   private final PaymentRepository paymentRepository;
   private final FileStorage fileStorage;
   private final TemplateEngine templateEngine;
+  private final String storefrontUrl;
 
   public OrderPaidEventListener(
     EmailService emailService, 
     OrderRepository orderRepository,
     PaymentRepository paymentRepository,
     FileStorage fileStorage,
-    TemplateEngine templateEngine
+    TemplateEngine templateEngine,
+    @Value("${app.url-storefront}") String storefrontUrl
   ){
     this.emailService = emailService;
     this.orderRepository = orderRepository;
     this.fileStorage = fileStorage;
     this.paymentRepository = paymentRepository;
     this.templateEngine = templateEngine;
+    this.storefrontUrl = storefrontUrl;
   }
 
-  
+
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void handleOrderPaid(OrderPaidEvent event){
     
@@ -56,6 +60,7 @@ public class OrderPaidEventListener {
       .map(orderItem -> {
         Map<String, Object> map = new HashMap<>();
         map.put("productName", orderItem.getProductName());
+        map.put("productLink", storefrontUrl + "/shop/" + orderItem.getProduct().getSlug());
         map.put("variantLabel", orderItem.getVariantLabel());
         map.put("productImage", fileStorage.getUrl("files/public/product/images/" + orderItem.getProductImage()));
         map.put("quantity", orderItem.getQuantity());

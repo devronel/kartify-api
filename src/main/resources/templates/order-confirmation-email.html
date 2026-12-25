@@ -145,7 +145,7 @@
                     <img class="product-img" th:src="${orderItem['productImage']} ?: @{https://placehold.co/96x96/e5e7eb/6b7280.png?text=Product}" alt="Classic Cotton T-Shirt in white" width="96" height="96" style="display: block; width: 96px; height: 96px; border: 1px solid #e5e7eb; border-radius: 6px; background-color: #f9fafb;">
                   </td>
                   <td valign="top" style="padding: 16px 0 16px 16px; font-family: Arial, Helvetica, sans-serif;">
-                    <p style="margin: 0 0 4px 0; font-size: 15px; line-height: 22px; color: #111827; font-weight: bold;">[[${orderItem["productName"]}]]</p>
+                    <a th:href="${orderItem.productLink}" style="margin: 0 0 4px 0;font-size: 15px;line-height: 22px;color: #2563eb;font-weight: bold;text-decoration: underline;cursor: pointer;">[[${orderItem["productName"]}]]</a>
                     <p style="margin: 0 0 4px 0; font-size: 13px; line-height: 20px; color: #6b7280;" th:if="${orderItem['variantLabel']}">[[${orderItem['variantLabel']}]]</p>
                     <p style="margin: 0 0 4px 0; font-size: 13px; line-height: 20px; color: #6b7280;">Qty: [[${orderItem["quantity"]}]] &nbsp;&times;&nbsp; &#8369;[[${orderItem["price"]}]]</p>
                     <p style="margin: 0; font-size: 14px; line-height: 20px; color: #111827; font-weight: bold;">&#8369;[[${orderItem["lineTotal"]}]]</p>
