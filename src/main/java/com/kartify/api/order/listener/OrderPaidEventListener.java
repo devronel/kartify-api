@@ -43,16 +43,11 @@ public class OrderPaidEventListener {
     this.templateEngine = templateEngine;
   }
 
-  /*
-    [] Get order information such as order number, order date, order status, subtotal, shipping fee, discount and total.
-    [] Get order items information such as product name, quantity, price, total, product image and if there's a variant get the name.
-    [] Get payment information such as payment method, reference number, status and payment date.
-    [] Get shipping information such as recepient name, recepient number, street, barangay, city, province and postal code.
-  */
+  
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void handleOrderPaid(OrderPaidEvent event){
     
-    DecimalFormat moneyFormat = new DecimalFormat("#,###0.00");
+    DecimalFormat moneyFormat = new DecimalFormat("#,##0.00");
 
     Order order = orderRepository.findById(event.orderId())
       .orElseThrow(() -> new ResourceNotFoundException("Order not found."));
@@ -106,7 +101,7 @@ public class OrderPaidEventListener {
 
     emailService.sendHtmlEmail(
       event.customerEmail(),
-      "Kartify | Order Confirmation - " + order.getOrderNumber(), 
+      "Kartify | Order Confirmed - " + order.getOrderNumber(), 
       htmlContent
     );
     
