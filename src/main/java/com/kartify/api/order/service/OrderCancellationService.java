@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +15,7 @@ import com.kartify.api.order.entity.Order;
 import com.kartify.api.order.entity.Payment;
 import com.kartify.api.order.enums.OrderStatus;
 import com.kartify.api.order.enums.PaymentStatus;
+import com.kartify.api.order.event.OrderCancelledEvent;
 import com.kartify.api.order.repository.OrderRepository;
 import com.kartify.api.order.repository.PaymentRepository;
 import com.kartify.api.payment.contracts.PaymentProvider;
@@ -34,6 +36,7 @@ public class OrderCancellationService {
   private final UserRepository userRepository;
   private final OrderService orderService;
   private final PaymentProvider paymentProvider;
+  private final ApplicationEventPublisher applicationEventPublisher;
 
   // Constructor
   public OrderCancellationService(
@@ -41,13 +44,15 @@ public class OrderCancellationService {
     PaymentRepository paymentRepository,
     UserRepository userRepository,
     OrderService orderService,
-    PaymentProvider paymentProvider
+    PaymentProvider paymentProvider,
+    ApplicationEventPublisher applicationEventPublisher
   ){
     this.orderRepository = orderRepository;
     this.paymentRepository = paymentRepository;
     this.userRepository = userRepository;
     this.orderService = orderService;
     this.paymentProvider = paymentProvider;
+    this.applicationEventPublisher = applicationEventPublisher;
   }
 
 
@@ -75,6 +80,15 @@ public class OrderCancellationService {
 
     cancelLockOrder(order, reason, userRepository.getReferenceById(userId));
 
+
+    // Event to dispatch an email to the customer
+    applicationEventPublisher.publishEvent(
+      new OrderCancelledEvent(
+        order.getUser().getEmail(), 
+        order.getId(), 
+        "CUSTOMER"
+      )
+    );
   }
 
 
@@ -95,6 +109,14 @@ public class OrderCancellationService {
 
     cancelLockOrder(order, reason, userRepository.getReferenceById(userId));
 
+    // Event to dispatch an email to the customer
+    applicationEventPublisher.publishEvent(
+      new OrderCancelledEvent(
+        order.getUser().getEmail(), 
+        order.getId(), 
+        "ADMIN"
+      )
+    );
   }
 
 

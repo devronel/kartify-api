@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+  <title>Order Cancelled - Kartify</title>
+  <!--[if mso]>
+  <style type="text/css">
+    table { border-collapse: collapse; }
+    td { font-family: Arial, Helvetica, sans-serif; }
+  </style>
+  <![endif]-->
+  <style type="text/css">
+    @media only screen and (max-width: 620px) {
+      .email-container { width: 100% !important; }
+      .fluid { width: 100% !important; max-width: 100% !important; }
+      .stack-column { display: block !important; width: 100% !important; }
+      .mobile-padding { padding-left: 20px !important; padding-right: 20px !important; }
+      .mobile-center { text-align: center !important; }
+      .product-img { width: 72px !important; height: 72px !important; }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f3f4f6; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+
+  <!-- Preheader text (hidden) -->
+  <!-- Dynamic: order number -->
+  <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #f3f4f6;">
+    Your Kartify order ORD-2026-0148 has been cancelled. Please review the details inside.
+    &nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
+  </div>
+
+  <!-- Email wrapper -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f3f4f6; margin: 0; padding: 0; width: 100%;">
+    <tr>
+      <td align="center" style="padding: 32px 16px;">
+
+        <!-- Main container -->
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px;">
+
+          <!-- ==================== HEADER ==================== -->
+          <tr>
+            <td class="mobile-padding" align="center" style="padding: 28px 40px; background-color: #111827; border-radius: 8px 8px 0 0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="font-family: Arial, Helvetica, sans-serif; font-size: 28px; font-weight: bold; letter-spacing: 1px; color: #ffffff; line-height: 1.2;">
+                    <span style="color: #ffffff;">Kartify</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding-top: 6px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9ca3af; letter-spacing: 0.5px; line-height: 18px;">
+                    Your trusted online shop
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- ==================== END HEADER ==================== -->
+
+          <!-- ==================== MAIN MESSAGE ==================== -->
+          <tr>
+            <td class="mobile-padding" align="center" style="padding: 36px 40px 24px 40px;">
+              <!-- Cancellation status indicator -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto 20px auto;">
+                <tr>
+                  <td align="center" valign="middle" style="width: 56px; height: 56px; background-color: #fef2f2; border: 2px solid #f87171; border-radius: 28px; font-family: Arial, Helvetica, sans-serif; font-size: 28px; line-height: 56px; color: #dc2626; text-align: center;">
+                    &#10005;
+                  </td>
+                </tr>
+              </table>
+              <h1 style="margin: 0 0 12px 0; font-family: Arial, Helvetica, sans-serif; font-size: 26px; font-weight: bold; line-height: 34px; color: #111827;">
+                Your Order Has Been Cancelled
+              </h1>
+              <p th:if="${cancelledBy == 'CUSTOMER'}" style="margin: 0 0 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 24px; color: #374151;">
+                Hi [[${name}]], your order has been successfully cancelled as requested. We're sorry to see you change your mind, and we hope to serve you again!
+              </p>
+              <p th:if="${cancelledBy == 'ADMIN'}" style="margin: 0 0 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 24px; color: #374151;">
+                Hi [[${name}]], we're sorry for the inconvenience. Unfortunately, our team had to cancel your order. Please review the order information and cancellation details below.
+              </p>
+              <p th:if="${cancelledBy == 'SYSTEM'}" style="margin: 0 0 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 24px; color: #374151;">
+                Hi [[${name}]], your order has been automatically cancelled because the payment deadline has passed and we haven't received your payment. If you still wish to purchase these items, you can place a new order.  
+              </p>
+            </td>
+          </tr>
+          <!-- ==================== END MAIN MESSAGE ==================== -->
+
+          <!-- Divider -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-top: 1px solid #e5e7eb; font-size: 1px; line-height: 1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ==================== ORDER INFORMATION ==================== -->
+          <tr>
+            <td class="mobile-padding" style="padding: 24px 40px;">
+              <h2 style="margin: 0 0 16px 0; font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: bold; color: #111827; line-height: 24px;">
+                Order Information
+              </h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <!-- order number -->
+                <tr>
+                  <td style="padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280; width: 40%; vertical-align: top;">Order number</td>
+                  <td style="padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #111827; font-weight: bold; vertical-align: top;">[[${orderNumber}]]</td>
+                </tr>
+                <!-- order date -->
+                <tr>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280; vertical-align: top;">Order date</td>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #111827; vertical-align: top;">[[${orderDate}]]</td>
+                </tr>
+                <!-- cancellation date -->
+                <tr>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280; vertical-align: top;">Cancellation date</td>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #111827; vertical-align: top;">[[${orderCancellationDate}]]</td>
+                </tr>
+                <!-- order status -->
+                <tr>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280; vertical-align: top;">Order status</td>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #111827; vertical-align: top;">
+                    <span style="display: inline-block; padding: 4px 10px; background-color: #fef2f2; color: #b91c1c; font-size: 12px; font-weight: bold; border-radius: 4px; letter-spacing: 0.3px; border: 1px solid #fecaca;">[[${orderStatus}]]</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- ==================== END ORDER INFORMATION ==================== -->
+
+          <!-- Divider -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-top: 1px solid #e5e7eb; font-size: 1px; line-height: 1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ==================== CANCELLATION REASON ==================== -->
+          <tr>
+            <td class="mobile-padding" style="padding: 24px 40px;">
+              <h2 style="margin: 0 0 16px 0; font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: bold; color: #111827; line-height: 24px;">
+                Cancellation Reason
+              </h2>
+              <!-- cancellation reason / note from order status history -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;">
+                <tr>
+                  <td style="padding: 16px 20px; font-family: Arial, Helvetica, sans-serif;">
+                    <p style="margin: 0; font-size: 14px; line-height: 22px; color: #374151;">
+                      [[${notes}]]
+                    </p>
+                  </td>
+                </tr>
+              </table>
+              <p th:if="${cancelledBy == 'SYSTEM' or cancelledBy == 'ADMIN'}" style="margin: 12px 0 0 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color: #6b7280;">
+                If you have any questions about this cancellation, please contact our support team with your order number.
+              </p>
+            </td>
+          </tr>
+          <!-- ==================== END CANCELLATION REASON ==================== -->
+
+          <!-- Divider -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-top: 1px solid #e5e7eb; font-size: 1px; line-height: 1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ==================== ORDER ITEMS ==================== -->
+          <tr>
+            <td class="mobile-padding" style="padding: 24px 40px;">
+              <h2 style="margin: 0 0 4px 0; font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: bold; color: #111827; line-height: 24px;">
+                Cancelled Items
+              </h2>
+              <!-- Dynamic: order number reference -->
+              <p style="margin: 0 0 16px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color: #6b7280;">
+                Order [[${orderNumber}]]
+              </p>
+
+              <!-- Dynamic: repeat this item block for each order item -->
+              <!-- Item 1 -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom: 1px solid #f3f4f6;">
+                <tr th:each="orderItem : ${orderItems}">
+                  <td width="80" valign="top" style="padding: 16px 0; width: 80px;">
+                    <img class="product-img" src="${orderItem['productImage']} ?: @{https://placehold.co/80x80/e5e7eb/6b7280.png?text=Product}" alt="Classic Cotton T-Shirt" width="80" height="80" style="display: block; width: 80px; height: 80px; border: 1px solid #e5e7eb; border-radius: 6px; background-color: #f9fafb;">
+                  </td>
+                  <td valign="top" style="padding: 16px 0 16px 16px; font-family: Arial, Helvetica, sans-serif;">
+                    <a th:href="${orderItem.productLink}" style="margin: 0 0 4px 0;font-size: 15px;line-height: 22px;color: #2563eb;font-weight: bold;text-decoration: underline;cursor: pointer;">[[${orderItem["productName"]}]]</a>
+                    <p style="margin: 0 0 4px 0; font-size: 13px; line-height: 20px; color: #6b7280;" th:if="${orderItem['variantLabel']}">[[${orderItem["variantLabel"]}]]</p>
+                    <p style="margin: 0; font-size: 13px; line-height: 20px; color: #374151;">Quantity: [[${orderItem["quantity"]}]] &nbsp;&times;&nbsp; &#8369;[[${orderItem["price"]}]]</p>
+                  </td>
+                </tr>
+              </table>
+              <!-- End dynamic item block -->
+
+              <!-- original order total -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="padding: 14px 0 0 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280;">Original order total</td>
+                  <td align="right" style="padding: 14px 0 0 0; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 22px; color: #111827; font-weight: bold;">&#8369;[[${totalPrice}]]</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- ==================== END ORDER ITEMS ==================== -->
+
+          <!-- Divider -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-top: 1px solid #e5e7eb; font-size: 1px; line-height: 1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ==================== PAYMENT INFORMATION ==================== -->
+          <!-- Only include this section when payment was received for the cancelled order -->
+          <tr th:if="${paymentMethod != null}">
+            <td class="mobile-padding" style="padding: 24px 40px 32px 40px;">
+              <h2 style="margin: 0 0 16px 0; font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: bold; color: #111827; line-height: 24px;">
+                Payment Information
+              </h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <!-- payment method -->
+                <tr>
+                  <td style="padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280; width: 40%; vertical-align: top;">Payment method</td>
+                  <td style="padding: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #111827; vertical-align: top;">[[${paymentMethod}]]</td>
+                </tr>
+                <!-- payment reference number -->
+                <tr>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280; vertical-align: top;">Reference number</td>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #111827; vertical-align: top;">[[${referenceNumber}]]</td>
+                </tr>
+                <!-- payment status -->
+                <tr>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280; vertical-align: top;">Payment status</td>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #047857; font-weight: bold; vertical-align: top;">[[${paymentStatus}]]</td>
+                </tr>
+                <!-- payment date -->
+                <tr>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #6b7280; vertical-align: top;">Payment date</td>
+                  <td style="padding: 8px 0; border-top: 1px solid #f3f4f6; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color: #111827; vertical-align: top;">[[${paymentCreated}]]</td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 16px; background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px;">
+                <tr>
+                  <td style="padding: 14px 18px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color: #374151;">
+                    Because payment was already received for this order, any refund will be reviewed and processed separately. We'll email you once there is an update on your refund status.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- ==================== END PAYMENT INFORMATION ==================== -->
+
+          <!-- ==================== FOOTER ==================== -->
+          <tr>
+            <td class="mobile-padding" align="center" style="padding: 28px 40px; background-color: #f9fafb; border-top: 1px solid #e5e7eb; border-radius: 0 0 8px 8px;">
+              <p style="margin: 0 0 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 22px; color: #374151;">
+                Thank you for considering <strong style="color: #111827;">Kartify</strong>.
+              </p>
+              <p style="margin: 0 0 16px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color: #6b7280;">
+                We hope to see you again soon and welcome you back to our store.
+              </p>
+              <p style="margin: 0 0 4px 0; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 18px; color: #9ca3af;">
+                Need help? Contact us at <a href="mailto:support@kartify.shop" style="color: #2563eb; text-decoration: underline;">support@kartify.shop</a>
+              </p>
+              <p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 18px; color: #9ca3af;">
+                &copy; 2026 Kartify. All rights reserved.
+              </p>
+            </td>
+          </tr>
+          <!-- ==================== END FOOTER ==================== -->
+
+        </table>
+        <!-- End main container -->
+
+        <!-- Bottom note -->
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px;">
+          <tr>
+            <td align="center" style="padding: 20px 24px 8px 24px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 18px; color: #9ca3af;">
+              This is an automated message. Please do not reply directly to this email.
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+  <!-- End email wrapper -->
+
+</body>
+</html>
