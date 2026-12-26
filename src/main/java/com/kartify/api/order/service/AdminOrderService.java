@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -32,6 +33,7 @@ import com.kartify.api.order.entity.Payment;
 import com.kartify.api.order.enums.AdminOrderAction;
 import com.kartify.api.order.enums.OrderStatus;
 import com.kartify.api.order.enums.PaymentStatus;
+import com.kartify.api.order.event.OrderShippedEvent;
 import com.kartify.api.order.repository.OrderItemRepository;
 import com.kartify.api.order.repository.OrderRepository;
 import com.kartify.api.order.repository.OrderSpecifications;
@@ -59,6 +61,7 @@ public class AdminOrderService {
   private final UserRepository userRepository;
   private final FileStorage fileStorage;
   private final OrderService orderService;
+  private final ApplicationEventPublisher applicationEventPublisher;
 
   public AdminOrderService(
     OrderRepository orderRepository,
@@ -67,7 +70,8 @@ public class AdminOrderService {
     OrderStatusHistoryRepository orderStatusHistoryRepository,
     UserRepository userRepository,
     FileStorage fileStorage,
-    OrderService orderService
+    OrderService orderService,
+    ApplicationEventPublisher applicationEventPublisher
   ){
     this.orderRepository = orderRepository;
     this.orderItemRepository = orderItemRepository;
@@ -76,6 +80,7 @@ public class AdminOrderService {
     this.userRepository = userRepository;
     this.fileStorage = fileStorage;
     this.orderService = orderService;
+    this.applicationEventPublisher = applicationEventPublisher;
   }
 
   
@@ -303,6 +308,16 @@ public class AdminOrderService {
 
     User user = userRepository.getReferenceById(userId);
     orderService.changeStatus(order, payload.status(), payload.notes(), user);
+
+    // Dispatch event for order shipped to send email.
+    if(payload.status() == OrderStatus.SHIPPED){
+      applicationEventPublisher.publishEvent(
+        new OrderShippedEvent(
+          order.getUser().getEmail(), 
+          order.getId()
+        )
+      );
+    }
 
   }
 
