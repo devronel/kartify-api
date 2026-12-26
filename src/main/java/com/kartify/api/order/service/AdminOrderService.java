@@ -33,6 +33,7 @@ import com.kartify.api.order.entity.Payment;
 import com.kartify.api.order.enums.AdminOrderAction;
 import com.kartify.api.order.enums.OrderStatus;
 import com.kartify.api.order.enums.PaymentStatus;
+import com.kartify.api.order.event.OrderDeliveredEvent;
 import com.kartify.api.order.event.OrderShippedEvent;
 import com.kartify.api.order.repository.OrderItemRepository;
 import com.kartify.api.order.repository.OrderRepository;
@@ -313,6 +314,16 @@ public class AdminOrderService {
     if(payload.status() == OrderStatus.SHIPPED){
       applicationEventPublisher.publishEvent(
         new OrderShippedEvent(
+          order.getUser().getEmail(), 
+          order.getId()
+        )
+      );
+    }
+
+    // Dispatch event for order shipped to send email.
+    if(payload.status() == OrderStatus.DELIVERED){
+      applicationEventPublisher.publishEvent(
+        new OrderDeliveredEvent(
           order.getUser().getEmail(), 
           order.getId()
         )

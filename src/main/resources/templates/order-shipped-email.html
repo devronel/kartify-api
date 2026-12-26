@@ -132,7 +132,7 @@
 
               <!-- Dynamic: repeat this item block for each order item -->
               <!-- Item 1 -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom: 1px solid #f3f4f6;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr th:each="orderItem : ${orderItems}">
                   <td width="80" valign="top" style="padding: 16px 0; width: 80px;">
                     <img class="product-img" th:src="${orderItem['productImage']} ?: @{https://placehold.co/80x80/e5e7eb/6b7280.png?text=Product}" alt="Classic Cotton T-Shirt" width="80" height="80" style="display: block; width: 80px; height: 80px; border: 1px solid #e5e7eb; border-radius: 6px; background-color: #f9fafb;">
